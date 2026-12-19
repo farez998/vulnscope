@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulnscope"
+version = "0.1.0"
+description = "Web application security scanner for authorized OWASP Top 10 testing"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Fares Islam" }]
+
+[project.scripts]
+vulnscope = "vulnscope.cli:main"
+
+[tool.setuptools]
+packages = ["vulnscope"]
