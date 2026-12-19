@@ -1,0 +1,284 @@
+{
+  "target": "http://127.0.0.1:8000/",
+  "scope": [
+    "127.0.0.1",
+    "localhost"
+  ],
+  "generated": "2026-12-19 12:11 UTC",
+  "tool": "vulnscope 0.1.0",
+  "risk": "CRITICAL",
+  "counts": {
+    "critical": 2,
+    "high": 4,
+    "medium": 7,
+    "low": 2
+  },
+  "owasp_categories": {
+    "A01:2021 Broken Access Control": 5,
+    "A03:2021 Injection": 3,
+    "A05:2021 Security Misconfiguration": 7
+  },
+  "stats": {
+    "requests": 51,
+    "pages": 6,
+    "endpoints": 5
+  },
+  "findings": [
+    {
+      "check": "sqli",
+      "title": "SQL injection (error-based)",
+      "severity": "critical",
+      "owasp": "A03:2021 Injection",
+      "cwe": "CWE-89",
+      "url": "http://127.0.0.1:8000/product",
+      "parameter": "item",
+      "evidence": "Appending a single quote produced a database error (sqlite3.OperationalError):\nHTTP 500\ne() ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ sqlite3.OperationalError: unrecognized token: \"'\"",
+      "request": "GET http://127.0.0.1:8000/product?item=1%27",
+      "remediation": "Use parameterized queries or prepared statements for every database call, validate input types, and never return database errors to the client.",
+      "steps": [
+        "Send GET http://127.0.0.1:8000/product with item=1'",
+        "Observe the database error in the response"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/89.html"
+    },
+    {
+      "check": "sqli",
+      "title": "SQL injection (boolean-based)",
+      "severity": "critical",
+      "owasp": "A03:2021 Injection",
+      "cwe": "CWE-89",
+      "url": "http://127.0.0.1:8000/stock",
+      "parameter": "item",
+      "evidence": "'1 AND 1=1' returned the original page while '1 AND 1=2' returned a different one:\nTRUE  -> HTTP 200\n<!DOCTYPE html><html><head><title>Stock</title></head><body><h1>Laptop</h1><p>In stock: 12 units at the Toronto warehouse. Ships within 2 business days.</p></bo\nFALSE -> HTTP 200\n<!DOCTYPE html><html><head><title>Stock</title></head><body><p>Item unavailable.</p></body></html>",
+      "request": "GET http://127.0.0.1:8000/stock?item=1+AND+1%3D1",
+      "remediation": "Use parameterized queries or prepared statements and validate input types.",
+      "steps": [
+        "Send item=1 AND 1=1 and note the normal response",
+        "Send item=1 AND 1=2 and note the changed response"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/89.html"
+    },
+    {
+      "check": "sensitive_file",
+      "title": "Exposed .env file (secrets)",
+      "severity": "high",
+      "owasp": "A01:2021 Broken Access Control",
+      "cwe": "CWE-538",
+      "url": "http://127.0.0.1:8000/.env",
+      "parameter": "-",
+      "evidence": "HTTP 200\nDB_PASSWORD=Sup3rS3cret API_KEY=demo-not-a-real-key",
+      "request": "GET http://127.0.0.1:8000/.env",
+      "remediation": "Remove the file from the web root, block dotfiles and backup extensions at the web server, and rotate any secrets it contained.",
+      "steps": [
+        "Request http://127.0.0.1:8000/.env",
+        "Observe the file contents are served"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/538.html"
+    },
+    {
+      "check": "sensitive_file",
+      "title": "Exposed Git repository metadata",
+      "severity": "high",
+      "owasp": "A01:2021 Broken Access Control",
+      "cwe": "CWE-538",
+      "url": "http://127.0.0.1:8000/.git/HEAD",
+      "parameter": "-",
+      "evidence": "HTTP 200\nref: refs/heads/main",
+      "request": "GET http://127.0.0.1:8000/.git/HEAD",
+      "remediation": "Remove the file from the web root, block dotfiles and backup extensions at the web server, and rotate any secrets it contained.",
+      "steps": [
+        "Request http://127.0.0.1:8000/.git/HEAD",
+        "Observe the file contents are served"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/538.html"
+    },
+    {
+      "check": "sensitive_file",
+      "title": "Exposed database backup",
+      "severity": "high",
+      "owasp": "A01:2021 Broken Access Control",
+      "cwe": "CWE-538",
+      "url": "http://127.0.0.1:8000/backup.sql",
+      "parameter": "-",
+      "evidence": "HTTP 200\nCREATE TABLE users (id INTEGER, email TEXT, password_hash TEXT);",
+      "request": "GET http://127.0.0.1:8000/backup.sql",
+      "remediation": "Remove the file from the web root, block dotfiles and backup extensions at the web server, and rotate any secrets it contained.",
+      "steps": [
+        "Request http://127.0.0.1:8000/backup.sql",
+        "Observe the file contents are served"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/538.html"
+    },
+    {
+      "check": "xss",
+      "title": "Reflected cross-site scripting (XSS)",
+      "severity": "high",
+      "owasp": "A03:2021 Injection",
+      "cwe": "CWE-79",
+      "url": "http://127.0.0.1:8000/search",
+      "parameter": "q",
+      "evidence": "The marker <vs31b0dd6b> was returned unencoded in an HTML response:\nHTTP 200\n<!DOCTYPE html><html><head><title>Search</title></head><body><p>Results for: x<vs31b0dd6b>x</p><p>No results.</p></body></html>",
+      "request": "GET http://127.0.0.1:8000/search?q=x%3Cvs31b0dd6b%3Ex",
+      "remediation": "HTML-encode user input on output (context-aware escaping) and add a strict Content-Security-Policy as defence in depth.",
+      "steps": [
+        "Send GET http://127.0.0.1:8000/search with q=<script>alert(document.domain)</script>",
+        "Observe the script tag rendered unencoded in the page"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/79.html"
+    },
+    {
+      "check": "cookies",
+      "title": "Cookie 'session' missing HttpOnly, Secure, SameSite",
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "cwe": "CWE-1004",
+      "url": "http://127.0.0.1:8000/",
+      "parameter": "session",
+      "evidence": "Set-Cookie: session=3f9a1c; Path=/",
+      "request": "GET http://127.0.0.1:8000/",
+      "remediation": "Set HttpOnly, Secure and SameSite=Lax or Strict on session cookies.",
+      "steps": [
+        "Request http://127.0.0.1:8000/",
+        "Inspect the Set-Cookie header"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/1004.html"
+    },
+    {
+      "check": "dir_listing",
+      "title": "Directory listing enabled",
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "cwe": "CWE-548",
+      "url": "http://127.0.0.1:8000/uploads/",
+      "parameter": "-",
+      "evidence": "HTTP 200\n<html><head><title>Index of /uploads/</title></head><body><h1>Index of /uploads/</h1><a href='invoice-2026.pdf'>invoice-2026.pdf</a></body></html>",
+      "request": "GET http://127.0.0.1:8000/uploads/",
+      "remediation": "Disable automatic directory indexes on the web server (e.g. Options -Indexes).",
+      "steps": [
+        "Request http://127.0.0.1:8000/uploads/",
+        "Observe the server lists the folder's files"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/548.html"
+    },
+    {
+      "check": "headers",
+      "title": "Missing Content-Security-Policy header",
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "cwe": "CWE-693",
+      "url": "http://127.0.0.1:8000/",
+      "parameter": "-",
+      "evidence": "No Content-Security-Policy header in the response",
+      "request": "GET http://127.0.0.1:8000/",
+      "remediation": "Add a Content-Security-Policy such as default-src 'self'.",
+      "steps": [
+        "Request http://127.0.0.1:8000/",
+        "Inspect the response headers"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/693.html"
+    },
+    {
+      "check": "idor",
+      "title": "Possible insecure direct object reference (IDOR)",
+      "severity": "medium",
+      "owasp": "A01:2021 Broken Access Control",
+      "cwe": "CWE-639",
+      "url": "http://127.0.0.1:8000/profile",
+      "parameter": "id",
+      "evidence": "Changing id from 1 to 2 returned a different record with HTTP 200 and no access error:\nHTTP 200\n<!DOCTYPE html><html><head><title>Profile</title></head><body><h1>bob</h1><p>Email: bob@example.com</p><p>Payment: Visa ending 1881</p></body></html>",
+      "request": "GET http://127.0.0.1:8000/profile?id=2",
+      "remediation": "Check on the server that the logged-in user owns or may access the requested object; use indirect or unguessable references.",
+      "steps": [
+        "As the current user, request id=1",
+        "Change it to id=2 and confirm another user's data is returned",
+        "Verify manually with two accounts: this check is a lead, not proof"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/639.html"
+    },
+    {
+      "check": "open_redirect",
+      "title": "Open redirect",
+      "severity": "medium",
+      "owasp": "A01:2021 Broken Access Control",
+      "cwe": "CWE-601",
+      "url": "http://127.0.0.1:8000/login",
+      "parameter": "next",
+      "evidence": "HTTP 302 with Location: https://vulnscope-canary.invalid/landing",
+      "request": "GET http://127.0.0.1:8000/login?next=https%3A%2F%2Fvulnscope-canary.invalid%2Flanding",
+      "remediation": "Only redirect to relative paths or to an allowlist of trusted hosts; reject absolute and protocol-relative URLs.",
+      "steps": [
+        "Send GET http://127.0.0.1:8000/login with next=https://vulnscope-canary.invalid/landing",
+        "Observe the redirect to the external host (used in phishing)"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/601.html"
+    },
+    {
+      "check": "verbose_error",
+      "title": "Verbose error message (Python traceback)",
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "cwe": "CWE-209",
+      "url": "http://127.0.0.1:8000/product",
+      "parameter": "-",
+      "evidence": "HTTP 500\nTraceback (most recent call last): File \"/home/claude/vulnscope/demo/vuln_app.py\", line 91, in do_GET route(q) ~~~~~^^^ File \"/home/claude/vulnscope/demo/vuln_app.py\", line 114, in route_product row = db.",
+      "request": "GET http://127.0.0.1:8000/product?item=1%27",
+      "remediation": "Return a generic error page to clients and log details on the server only; turn off debug mode in production.",
+      "steps": [
+        "Send GET http://127.0.0.1:8000/product?item=1%27",
+        "Observe internal error details in the response"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/209.html"
+    },
+    {
+      "check": "verbose_error",
+      "title": "Verbose error message (Python traceback)",
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "cwe": "CWE-209",
+      "url": "http://127.0.0.1:8000/profile",
+      "parameter": "-",
+      "evidence": "HTTP 500\nTraceback (most recent call last): File \"/home/claude/vulnscope/demo/vuln_app.py\", line 91, in do_GET route(q) ~~~~~^^^ File \"/home/claude/vulnscope/demo/vuln_app.py\", line 140, in route_profile uid = int",
+      "request": "GET http://127.0.0.1:8000/profile?id=1%27",
+      "remediation": "Return a generic error page to clients and log details on the server only; turn off debug mode in production.",
+      "steps": [
+        "Send GET http://127.0.0.1:8000/profile?id=1%27",
+        "Observe internal error details in the response"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/209.html"
+    },
+    {
+      "check": "headers",
+      "title": "Missing or weak X-Frame-Options (clickjacking)",
+      "severity": "low",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "cwe": "CWE-1021",
+      "url": "http://127.0.0.1:8000/",
+      "parameter": "-",
+      "evidence": "X-Frame-Options: not set",
+      "request": "GET http://127.0.0.1:8000/",
+      "remediation": "Set X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
+      "steps": [
+        "Request http://127.0.0.1:8000/",
+        "Inspect the response headers"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/1021.html"
+    },
+    {
+      "check": "headers",
+      "title": "Missing X-Content-Type-Options: nosniff",
+      "severity": "low",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "cwe": "CWE-693",
+      "url": "http://127.0.0.1:8000/",
+      "parameter": "-",
+      "evidence": "X-Content-Type-Options: not set",
+      "request": "GET http://127.0.0.1:8000/",
+      "remediation": "Set X-Content-Type-Options: nosniff.",
+      "steps": [
+        "Request http://127.0.0.1:8000/",
+        "Inspect the response headers"
+      ],
+      "cwe_url": "https://cwe.mitre.org/data/definitions/693.html"
+    }
+  ]
+}

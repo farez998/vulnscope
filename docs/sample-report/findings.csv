@@ -1,0 +1,16 @@
+severity,title,url,parameter,owasp,cwe,remediation
+critical,SQL injection (error-based),http://127.0.0.1:8000/product,item,A03:2021 Injection,CWE-89,"Use parameterized queries or prepared statements for every database call, validate input types, and never return database errors to the client."
+critical,SQL injection (boolean-based),http://127.0.0.1:8000/stock,item,A03:2021 Injection,CWE-89,Use parameterized queries or prepared statements and validate input types.
+high,Exposed .env file (secrets),http://127.0.0.1:8000/.env,-,A01:2021 Broken Access Control,CWE-538,"Remove the file from the web root, block dotfiles and backup extensions at the web server, and rotate any secrets it contained."
+high,Exposed Git repository metadata,http://127.0.0.1:8000/.git/HEAD,-,A01:2021 Broken Access Control,CWE-538,"Remove the file from the web root, block dotfiles and backup extensions at the web server, and rotate any secrets it contained."
+high,Exposed database backup,http://127.0.0.1:8000/backup.sql,-,A01:2021 Broken Access Control,CWE-538,"Remove the file from the web root, block dotfiles and backup extensions at the web server, and rotate any secrets it contained."
+high,Reflected cross-site scripting (XSS),http://127.0.0.1:8000/search,q,A03:2021 Injection,CWE-79,HTML-encode user input on output (context-aware escaping) and add a strict Content-Security-Policy as defence in depth.
+medium,"Cookie 'session' missing HttpOnly, Secure, SameSite",http://127.0.0.1:8000/,session,A05:2021 Security Misconfiguration,CWE-1004,"Set HttpOnly, Secure and SameSite=Lax or Strict on session cookies."
+medium,Directory listing enabled,http://127.0.0.1:8000/uploads/,-,A05:2021 Security Misconfiguration,CWE-548,Disable automatic directory indexes on the web server (e.g. Options -Indexes).
+medium,Missing Content-Security-Policy header,http://127.0.0.1:8000/,-,A05:2021 Security Misconfiguration,CWE-693,Add a Content-Security-Policy such as default-src 'self'.
+medium,Possible insecure direct object reference (IDOR),http://127.0.0.1:8000/profile,id,A01:2021 Broken Access Control,CWE-639,Check on the server that the logged-in user owns or may access the requested object; use indirect or unguessable references.
+medium,Open redirect,http://127.0.0.1:8000/login,next,A01:2021 Broken Access Control,CWE-601,Only redirect to relative paths or to an allowlist of trusted hosts; reject absolute and protocol-relative URLs.
+medium,Verbose error message (Python traceback),http://127.0.0.1:8000/product,-,A05:2021 Security Misconfiguration,CWE-209,Return a generic error page to clients and log details on the server only; turn off debug mode in production.
+medium,Verbose error message (Python traceback),http://127.0.0.1:8000/profile,-,A05:2021 Security Misconfiguration,CWE-209,Return a generic error page to clients and log details on the server only; turn off debug mode in production.
+low,Missing or weak X-Frame-Options (clickjacking),http://127.0.0.1:8000/,-,A05:2021 Security Misconfiguration,CWE-1021,Set X-Frame-Options: DENY or CSP frame-ancestors 'none'.
+low,Missing X-Content-Type-Options: nosniff,http://127.0.0.1:8000/,-,A05:2021 Security Misconfiguration,CWE-693,Set X-Content-Type-Options: nosniff.
